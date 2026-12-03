@@ -33,7 +33,8 @@ The project uses Gabor filtering and contrast-to-noise ratio (CNR) to investigat
 - `sample_plots/`: Contains the generated visualisations:
   - `fourier_transforms.png`: Original image patches and their Fourier transforms.
   - `CNR_against_orientation.webp`: CNR against angular orientation of line glyph.
-  - `cnr_against_width.webp`: CNR against width of line glyph.
+  - `CNR_against_width.webp`: CNR against width of line glyph.
+  - `patch_1_heatmap.png`, `patch_2_heatmap.png`, `patch_3_heatmap.png`: Heatmaps displaying CNR values obtained for each patch
 - `requirements.txt`: Python dependencies.
 
 ## Installation
