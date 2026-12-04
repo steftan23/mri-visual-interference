@@ -29,7 +29,7 @@ The project uses Gabor filtering and contrast-to-noise ratio (CNR) to investigat
 ## Repository contents
 
 - `visual_interference.py`: Main Python implementation.
-- `data/`: Contains the BigBrain MRI T1 map input dataset (`BigBrainMR_T1map_800um.nii.gz`).
+- `BigBrainMR_T1map_800um.nii.gz`: MRI T1 map input dataset.
 - `sample_plots/`: Contains the generated visualisations:
   - `fourier_transforms.png`: Original image patches and their Fourier transforms.
   - `CNR_against_orientation.webp`: CNR against angular orientation of line glyph.
