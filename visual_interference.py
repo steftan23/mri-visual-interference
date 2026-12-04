@@ -8,7 +8,6 @@ from skimage.filters import gabor
 FILE_PATH = "/Users/steftan/Medphys/BigBrainMR_T1map_800um.nii.gz"  # file path name for loading ground truth
 GABOR_FILTER_SPATIAL_FREQUENCY = 0.2  # specified in terms of cycles per pixel
 LINE_GLYPH_LENGTH = 10  # length of line glyph in pixels
-LINE_FILL_INTENSITY = 0.5  # intensity value for fill of the line glyph
 
 
 def fft(patches):
@@ -68,7 +67,7 @@ def visualise_patches(patches, fft_results):
         ax[1, i].axis("off")
 
     fig.suptitle("Visualisation of patches and their Fourier transforms")
-    fig.tight_layout
+    fig.tight_layout()
 
     return fig
 
@@ -101,10 +100,10 @@ def calculate_position_coords(angle):
 def generate_glyph(width_configurations, angular_configurations, patches):
     """
     Given a collection of image patches, superimposes a line glyph of a given angular orientation and
-    width onto each patch. The colour of the line glyph is set to be the local intensity of the
-    image patch. The angle is measured clockwise from the positive x-axis. The possible
-    angular orientations and widths of the line glyph are based on the inputs. The modified image
-    patches are then stored in a dict.
+    width onto each patch. The intensity of the line glyph is set to be half a standard deviation higher
+    than the local mean intensity of the image patch, so as to keep the relative contrast constant.
+    The angle is measured clockwise from the positive x-axis. The possible angular orientations and
+    widths of the line glyph are based on the inputs. The modified image patches are then stored in a dict.
 
     Args:
         width_configurations: list
@@ -118,25 +117,38 @@ def generate_glyph(width_configurations, angular_configurations, patches):
 
     for name, patch in patches.items():
         patches_modified[name] = []
+        line_fill_intensity = np.mean(patch) + 0.5 * np.std(
+            patch
+        )  # calculate fill intensity for line glyph
 
         for width in width_configurations:
             for angle in angular_configurations:
-                image = (Image.fromarray(patch)).copy()
-                draw = ImageDraw.Draw(image)
+                glyph_mask = Image.new(
+                    "1", (patch.shape[1], patch.shape[0]), 0
+                )  # create a blank binary mask for drawing the glyph
+
+                draw = ImageDraw.Draw(glyph_mask)  # create drawing object
 
                 starting_coords, ending_coords = calculate_position_coords(angle)
 
                 draw.line(
                     [starting_coords, ending_coords],
-                    fill=LINE_FILL_INTENSITY,
+                    fill=1,
                     width=width,
                 )
+
+                mask_array = np.array(
+                    glyph_mask, dtype=bool
+                )  # convert the PIL binary mask into np array
+
+                modified_patch = patch.copy()
+                modified_patch[mask_array] = line_fill_intensity
 
                 patches_modified[name].append(
                     {
                         "Width": width,
                         "Angle": angle,
-                        "Modified patch": np.array(image),
+                        "Modified patch": modified_patch,
                     }
                 )
 
@@ -289,13 +301,11 @@ def plot_CNR_against_orientation(
 
                 background_stddev = background_energy_stddev(
                     original_patch,
-                    GABOR_FILTER_SPATIAL_FREQUENCY,
                     gabor_filter_angle,
                 )
                 energy_change = calculate_energy_change(
                     original_patch,
                     modified_patch,
-                    GABOR_FILTER_SPATIAL_FREQUENCY,
                     gabor_filter_angle,
                 )
                 CNR = calculate_CNR(energy_change, background_stddev)
