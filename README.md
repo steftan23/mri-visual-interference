@@ -12,7 +12,7 @@ The project uses Gabor filtering and contrast-to-noise ratio (CNR) to investigat
 - Extract selected 2D image patches from a chosen slice of the ground truth.
 - Calculate and visualise the 2D Fourier transforms of the selected patches.
 - Superimpose line glyphs of different widths and angular orientations onto image patches.
-- Apply Gabor filters at a fixed spatial frequency and angular orientation corresponding to that of the line glyph.
+- Apply Gabor filters at a fixed spatial frequency of 0.2 cycles per pixel and angular orientation that is perpendicular to that of the glyph.
 - Calculate changes in local Gabor energy following glyph superimposition.
 - Quantify changes in Gabor energy using contrast-to-noise ratio (CNR).
 - Generate plots of CNR against glyph orientation and glyph width for each image patch.
